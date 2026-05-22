@@ -1,0 +1,393 @@
+{
+  "summary": {
+    "model_name": "qwen3.5-35b-a3b@4bit",
+    "agent_setup": "localdb-agent-v0",
+    "tasks_run": 8,
+    "overall_success_rate": 0.75,
+    "avg_answer_quality": 0.75,
+    "avg_tool_calls": 1.25,
+    "avg_latency_ms": 11565.875,
+    "per_task_family": {
+      "extraction": {
+        "success_rate": 1,
+        "quality_score": 1,
+        "avg_tool_calls": 1.5,
+        "avg_latency_ms": 14753.5
+      },
+      "structured_output": {
+        "success_rate": 1,
+        "quality_score": 1,
+        "avg_tool_calls": 1.5,
+        "avg_latency_ms": 12637
+      },
+      "summarization": {
+        "success_rate": 0,
+        "quality_score": 0,
+        "avg_tool_calls": 1,
+        "avg_latency_ms": 9562.5
+      },
+      "compound_qa": {
+        "success_rate": 1,
+        "quality_score": 1,
+        "avg_tool_calls": 1,
+        "avg_latency_ms": 9310.5
+      }
+    },
+    "failures": {
+      "hallucinated_fact": 2
+    },
+    "tasks_with_tool_use": 8
+  },
+  "results": [
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_extraction_001-1775127347681",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_extraction_001",
+      "final_answer": [
+        "引言不够完整",
+        "文献综述格式不统一",
+        "英文摘要需要修改",
+        "实验方法缺少横向比较总结"
+      ],
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "某论文评语摘要：引言不够完整；文献综述格式不统一；英文摘要需要修改；实验方法缺少横向比较总结。"
+          },
+          "tool_output": "某论文评语摘要：引言不够完整；文献综述格式不统一；英文摘要需要修改；实验方法缺少横向比较总结。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":[\"引言不够完整\",\"文献综述格式不统一\",\"英文摘要需要修改\",\"实验方法缺少横向比较总结\"]}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "matched": 4,
+          "expected": 4,
+          "score": 1
+        },
+        "scoring_type": "rule_based"
+      },
+      "latency_ms": 15303,
+      "tool_calls": 1,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_extraction_002-1775127361885",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_extraction_002",
+      "final_answer": {
+        "title": "某类材料的可控合成与性能研究",
+        "type": "期刊论文",
+        "language": "中文"
+      },
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "format_json",
+          "tool_input": {
+            "query": "从上下文提取 title, type, language 字段，输出 JSON"
+          },
+          "tool_output": "{\n  \"title\": \"\",\n  \"type\": \"\",\n  \"language\": \"\"\n}"
+        },
+        {
+          "step": 1,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "从上下文提取 title, type, language 字段，输出 JSON"
+          },
+          "tool_output": "成果描述：题目为《某类材料的可控合成与性能研究》，成果类型为期刊论文，标题语言为中文。"
+        },
+        {
+          "step": 2,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":{\"title\":\"某类材料的可控合成与性能研究\",\"type\":\"期刊论文\",\"language\":\"中文\"}}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "score": 1,
+          "matchedKeys": 3,
+          "expectedKeys": 3,
+          "parseable": true
+        },
+        "scoring_type": "schema_plus_content"
+      },
+      "latency_ms": 14204,
+      "tool_calls": 2,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_structured_001-1775127377058",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_structured_001",
+      "final_answer": {
+        "strengths": [
+          "选题具有应用价值",
+          "实验设计较完整",
+          "数据较为翔实"
+        ],
+        "issues": [
+          "摘要表述不清",
+          "章节衔接较弱",
+          "图表格式不统一"
+        ],
+        "outcome": "总体建议进入后续流程"
+      },
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "format_json",
+          "tool_input": {
+            "query": "将评语摘要转换为包含 strengths、issues、outcome 字段的 JSON。"
+          },
+          "tool_output": "{\n  \"strengths\": [],\n  \"issues\": [],\n  \"outcome\": \"\"\n}"
+        },
+        {
+          "step": 1,
+          "type": "tool_call",
+          "tool_name": "format_json",
+          "tool_input": {
+            "query": "基于评语摘要提取：strengths（选题具有应用价值，实验设计较完整，数据较为翔实），issues（摘要表述不清、章节衔接较弱、图表格式不统一），outcome（总体建议进入后续流程）。"
+          },
+          "tool_output": "{\n  \"strengths\": [],\n  \"issues\": [],\n  \"outcome\": \"\"\n}"
+        },
+        {
+          "step": 2,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":{\"strengths\":[\"选题具有应用价值\",\"实验设计较完整\",\"数据较为翔实\"],\"issues\":[\"摘要表述不清\",\"章节衔接较弱\",\"图表格式不统一\"],\"outcome\":\"总体建议进入后续流程\"}}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "score": 1,
+          "matchedKeys": 3,
+          "expectedKeys": 3,
+          "parseable": true
+        },
+        "scoring_type": "schema_plus_content"
+      },
+      "latency_ms": 15173,
+      "tool_calls": 2,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_structured_002-1775127387159",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_structured_002",
+      "final_answer": {
+        "research_focus": "某类功能材料设计与应用",
+        "strengths": [
+          "选题明确",
+          "实验基础较扎实"
+        ],
+        "main_risks": [
+          "总结提升不足",
+          "写作表达需要加强"
+        ]
+      },
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "query_data",
+          "tool_input": {
+            "query": "提取研究方向、优势及主要风险"
+          },
+          "tool_output": "[profile] 研究方向围绕某类功能材料设计与应用展开。\n[review] 评审意见认为选题明确、实验基础较扎实，但总结提升不足，写作表达需要加强。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\n  \"action\": \"final_answer\",\n  \"answer\": {\n    \"research_focus\": \"某类功能材料设计与应用\",\n    \"strengths\": [\n      \"选题明确\",\n      \"实验基础较扎实\"\n    ],\n    \"main_risks\": [\n      \"总结提升不足\",\n      \"写作表达需要加强\"\n    ]\n  }\n}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "score": 1,
+          "matchedKeys": 3,
+          "expectedKeys": 3,
+          "parseable": true
+        },
+        "scoring_type": "schema_plus_content"
+      },
+      "latency_ms": 10101,
+      "tool_calls": 1,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_summary_001-1775127396720",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_summary_001",
+      "final_answer": [
+        "文献综述与摘要表述不够聚焦和规范",
+        "章节内容存在重复且缺乏整体比较总结",
+        "方法论解释不充分及术语使用不一致"
+      ],
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "整合多位评审意见，归纳出3条共性问题"
+          },
+          "tool_output": "评审 1：文献综述不够聚焦，摘要表述需要修改。\n评审 2：章节之间重复较多，缺少整体比较总结。\n评审 3：方法论部分解释不够充分。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":[\"文献综述与摘要表述不够聚焦和规范\", \"章节内容存在重复且缺乏整体比较总结\", \"方法论解释不充分及术语使用不一致\"]}"
+        }
+      ],
+      "success": false,
+      "score": {
+        "task_success": false,
+        "answer_quality": 0,
+        "detail": {
+          "matched": 0,
+          "expected": 3,
+          "score": 0
+        },
+        "scoring_type": "rubric_based"
+      },
+      "latency_ms": 9561,
+      "tool_calls": 1,
+      "failure_tag": "hallucinated_fact"
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_summary_002-1775127406284",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_summary_002",
+      "final_answer": "该研究聚焦于某类材料的设计与应用。其选题价值与实验设计基础获得了评审的普遍认可。主要短板在于写作表达、总结提升及格式规范方面有待改进。",
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "query_data",
+          "tool_input": {
+            "query": "获取研究画像摘要生成所需的综合材料"
+          },
+          "tool_output": "[profile] 研究方向聚焦于某类材料设计与应用。\n[review] 多位评审普遍认可其选题价值和实验设计基础。\n[review] 主要短板集中在写作表达、总结提升和格式规范方面。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":\"该研究聚焦于某类材料的设计与应用。其选题价值与实验设计基础获得了评审的普遍认可。主要短板在于写作表达、总结提升及格式规范方面有待改进。\"}"
+        }
+      ],
+      "success": false,
+      "score": {
+        "task_success": false,
+        "answer_quality": 0,
+        "detail": {
+          "matched": 0,
+          "expected": 3,
+          "score": 0
+        },
+        "scoring_type": "rubric_based"
+      },
+      "latency_ms": 9564,
+      "tool_calls": 1,
+      "failure_tag": "hallucinated_fact"
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_qa_001-1775127415460",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_qa_001",
+      "final_answer": "该研究工作的主要产出形式是连续发表的研究论文。",
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "query_data",
+          "tool_input": {
+            "query": "主要产出形式"
+          },
+          "tool_output": "[review_bundle] 综合材料包含若干专家评语。\n[publication_bundle] 成果列表显示，主要产出为连续发表的研究论文，内容围绕某类材料设计、合成与性能分析。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":\"该研究工作的主要产出形式是连续发表的研究论文。\"}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "expected": "主要产出形式是围绕该研究主题发表的一组研究论文。",
+          "actual": "该研究工作的主要产出形式是连续发表的研究论文。"
+        },
+        "scoring_type": "semantic_match"
+      },
+      "latency_ms": 9176,
+      "tool_calls": 1,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-35b-a3b@4bit-ldb_qa_002-1775127424905",
+      "model_name": "qwen3.5-35b-a3b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_qa_002",
+      "final_answer": "建议修改后通过",
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "评审意见：论文工作量较大，实验结果较丰富，但写作表达和格式仍有若干问题，建议在修改完善后进入后续环节。"
+          },
+          "tool_output": "评审意见：论文工作量较大，实验结果较丰富，但写作表达和格式仍有若干问题，建议在修改完善后进入后续环节。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":\"建议修改后通过\"}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "expected": "建议修改后通过",
+          "actual": "建议修改后通过"
+        },
+        "scoring_type": "semantic_match"
+      },
+      "latency_ms": 9445,
+      "tool_calls": 1,
+      "failure_tag": ""
+    }
+  ]
+}

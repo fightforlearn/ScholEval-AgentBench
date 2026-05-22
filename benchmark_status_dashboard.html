@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LocalDB-AgentBench 状态看板</title>
+  <style>
+    :root {
+      --bg: #f6f1e7;
+      --paper: rgba(255, 252, 246, 0.9);
+      --panel: rgba(255, 248, 238, 0.82);
+      --ink: #1d1712;
+      --muted: #695f53;
+      --line: rgba(80, 56, 30, 0.12);
+      --accent: #b24d2b;
+      --teal: #1f6662;
+      --gold: #a8751b;
+      --warn: #9d4531;
+      --shadow: 0 24px 84px rgba(73, 45, 20, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Iowan Old Style", Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(178,77,43,0.16), transparent 28%),
+        radial-gradient(circle at 82% 10%, rgba(31,102,98,0.12), transparent 24%),
+        linear-gradient(180deg, #efe4d2 0%, var(--bg) 48%, #fbf8f3 100%);
+      min-height: 100vh;
+    }
+
+    .page { width: min(1220px, calc(100vw - 32px)); margin: 28px auto 64px; }
+    .hero, .panel {
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+    .hero { padding: 40px; }
+    .grid { display: grid; gap: 18px; }
+    .grid.two { grid-template-columns: 1.1fr 0.9fr; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .section { margin-top: 24px; }
+    .panel { padding: 24px; }
+    h1 { margin: 0; font-size: clamp(36px, 6vw, 60px); letter-spacing: -0.05em; line-height: 0.95; }
+    h2 { margin: 0 0 14px; font-size: 30px; letter-spacing: -0.04em; }
+    h3 { margin: 0 0 10px; font-size: 20px; }
+    p { margin: 0; line-height: 1.68; }
+    .muted { color: var(--muted); }
+    .eyebrow { margin: 0 0 10px; font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); }
+    .lead { max-width: 850px; margin-top: 18px; font-size: 18px; color: var(--muted); }
+    .hero-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 28px; }
+    .metric, .card, .progress, .result-card, .next-card {
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      padding: 18px;
+    }
+    .metric .label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .metric .value { font-size: clamp(28px, 4vw, 42px); line-height: 1; letter-spacing: -0.04em; }
+    .metric .desc { margin-top: 8px; font-size: 14px; color: var(--muted); }
+    .list { display: grid; gap: 12px; margin-top: 16px; }
+    .card strong { color: var(--accent); }
+    .status-row { display: grid; gap: 14px; margin-top: 18px; }
+    .progress { position: relative; padding-left: 62px; }
+    .progress .step {
+      position: absolute; left: 18px; top: 18px;
+      width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center;
+      color: #fff; font-size: 13px; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #7a3118);
+    }
+    .progress.current { background: linear-gradient(135deg, rgba(178,77,43,0.08), rgba(31,102,98,0.06)); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+    code { font-family: "SFMono-Regular", Menlo, monospace; }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .badge { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+    .badge.good { background: rgba(31,102,98,0.1); color: var(--teal); }
+    .badge.warn { background: rgba(157,69,49,0.1); color: var(--warn); }
+    .badge.gold { background: rgba(168,117,27,0.1); color: var(--gold); }
+    @media (max-width: 1040px) {
+      .hero-grid, .grid.two, .grid.three { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">Benchmark Status</p>
+      <h1>LocalDB-AgentBench 当前进度</h1>
+      <p class="lead">
+        这个页面不是概念页，而是当前 benchmark v0 的阶段状态页。
+        它回答三件事：我们做到哪一步了、第一轮 baseline 跑出了什么、现在离“初级可上线版本”还有哪些差距。
+      </p>
+
+      <div class="hero-grid">
+        <div class="metric">
+          <div class="label">当前阶段</div>
+          <div class="value">v0</div>
+          <div class="desc">已完成结构搭建，已跑通最小 runner 和第一轮 baseline。</div>
+        </div>
+        <div class="metric">
+          <div class="label">已跑模型</div>
+          <div class="value">3</div>
+          <div class="desc">本地 27B 4bit、27B 6bit 和 35B A3B 4bit 已完成 baseline。</div>
+        </div>
+        <div class="metric">
+          <div class="label">公开样例</div>
+          <div class="value">8</div>
+          <div class="desc">当前公开 dev 样例共 8 条，覆盖 4 类核心任务。</div>
+        </div>
+        <div class="metric">
+          <div class="label">当前判断</div>
+          <div class="value">可上线原型</div>
+          <div class="desc">已经不是纯规划项目，已具备初级可上线 benchmark 的基本形态。</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section grid two">
+      <article class="panel">
+        <h2>我们已经完成了什么</h2>
+        <div class="list">
+          <div class="card"><strong>叙事统一：</strong>项目已经固定为“本地数据库 Agent Benchmark”，不再是泛泛的数据集项目。</div>
+          <div class="card"><strong>结构固定：</strong>README、taxonomy、schema、protocol、发布计划都已经落文档。</div>
+          <div class="card"><strong>隐私约束：</strong>姓名、学号、学院、年龄等个人信息默认不进入 benchmark。</div>
+          <div class="card"><strong>最小 runner：</strong>已能读取公开样例，通过本机 LM Studio API 调用本地模型完成任务。</div>
+          <div class="card"><strong>baseline：</strong>已产生 8 样例、三模型结果文件，说明 benchmark 链路真实可跑。</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>我们还没完成什么</h2>
+        <div class="list">
+          <div class="card"><strong>runner 仍偏初级：</strong>虽然已能诱导工具使用，但工具链深度还不够。</div>
+          <div class="card"><strong>评分还需修正：</strong>总结类任务仍然偏严，语义近似没有完全释放出来。</div>
+          <div class="card"><strong>样本规模太小：</strong>当前只有 4 条公开样例，还不足以支撑更有说服力的 benchmark。</div>
+          <div class="card"><strong>baseline 还不够厚：</strong>虽然已有三模型对照，但样本数仍然偏少。</div>
+          <div class="card"><strong>GitHub 整理：</strong>结构已具备，但还没正式整理成对外发布版本。</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section panel">
+      <h2>计划对齐情况</h2>
+      <div class="status-row">
+        <div class="progress">
+          <div class="step">A</div>
+          <h3>盘点与任务收敛</h3>
+          <p class="muted">已完成。数据盘点、任务候选、隐私规则和项目叙事已经固定。</p>
+        </div>
+        <div class="progress">
+          <div class="step">B</div>
+          <h3>条目原型化</h3>
+          <p class="muted">已完成第一轮。公开样例和原型条目已经建立。</p>
+        </div>
+        <div class="progress current">
+          <div class="step">C</div>
+          <h3>小规模试跑</h3>
+          <p class="muted">进行中。最小 runner 已跑通，8 条公开样例和三模型 baseline 已出现，当前重点只剩总结类任务调优。</p>
+        </div>
+        <div class="progress">
+          <div class="step">D</div>
+          <h3>公开化准备</h3>
+          <p class="muted">部分完成。仓库骨架已经有了，但还没进入正式发布整理。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section panel">
+      <h2>第一轮 Baseline 结果</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>模型</th>
+            <th>任务数</th>
+            <th>成功率</th>
+            <th>平均质量分</th>
+            <th>平均工具调用</th>
+            <th>平均耗时</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>qwen3.5-27b@4bit</code></td>
+            <td>8</td>
+            <td>0.75</td>
+            <td>0.7375</td>
+            <td>1.25</td>
+            <td>17660.875 ms</td>
+          </tr>
+          <tr>
+            <td><code>qwen3.5-27b@6bit</code></td>
+            <td>8</td>
+            <td>0.75</td>
+            <td>0.7309</td>
+            <td>1.125</td>
+            <td>19167.125 ms</td>
+          </tr>
+          <tr>
+            <td><code>qwen3.5-35b-a3b@4bit</code></td>
+            <td>8</td>
+            <td>0.75</td>
+            <td>0.7500</td>
+            <td>1.25</td>
+            <td>11565.875 ms</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="badge-row">
+        <span class="badge good">链路已跑通</span>
+        <span class="badge gold">三模型都会使用工具</span>
+        <span class="badge warn">总结类任务仍需补强</span>
+      </div>
+    </section>
+
+    <section class="section grid three">
+      <article class="panel">
+        <h2>当前最大收获</h2>
+        <div class="list">
+          <div class="result-card"><strong>benchmark 已落地：</strong>不是纸面设计，已经形成真实可跑结果。</div>
+          <div class="result-card"><strong>agent 行为被拉起来了：</strong>三模型在全部任务中都出现了工具调用。</div>
+          <div class="result-card"><strong>三类任务已稳定：</strong>抽取、结构化输出、复合问答已经形成可比较结果。</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>当前最大短板</h2>
+        <div class="list">
+          <div class="result-card"><strong>agent 仍偏轻：</strong>虽然会使用工具，但工具使用深度和策略仍然比较浅。</div>
+          <div class="result-card"><strong>总结类仍薄弱：</strong>两个 summarization 样例在三模型上都没有通过。</div>
+          <div class="result-card"><strong>样本太少：</strong>还不足以形成有说服力的公开 benchmark。</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>下一步最该做什么</h2>
+        <div class="list">
+          <div class="next-card"><strong>1.</strong> 单独加强 summarization 的 rubric 和样例设计。</div>
+          <div class="next-card"><strong>2.</strong> 将公开样例从 8 条继续扩到 12 条左右。</div>
+          <div class="next-card"><strong>3.</strong> 按当前结构整理 GitHub 初版，并补运行说明。</div>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

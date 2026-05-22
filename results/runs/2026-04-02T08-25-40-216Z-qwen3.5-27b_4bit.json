@@ -1,0 +1,251 @@
+{
+  "summary": {
+    "model_name": "qwen3.5-27b@4bit",
+    "agent_setup": "localdb-agent-v0",
+    "tasks_run": 4,
+    "overall_success_rate": 0.25,
+    "avg_answer_quality": 0.5255376344086021,
+    "avg_tool_calls": 1.5,
+    "avg_latency_ms": 20628.5,
+    "per_task_family": {
+      "extraction": {
+        "success_rate": 1,
+        "quality_score": 1,
+        "avg_tool_calls": 1,
+        "avg_latency_ms": 18583
+      },
+      "structured_output": {
+        "success_rate": 0,
+        "quality_score": 0.6666666666666666,
+        "avg_tool_calls": 2,
+        "avg_latency_ms": 25719
+      },
+      "summarization": {
+        "success_rate": 0,
+        "quality_score": 0,
+        "avg_tool_calls": 2,
+        "avg_latency_ms": 24022
+      },
+      "compound_qa": {
+        "success_rate": 0,
+        "quality_score": 0.43548387096774194,
+        "avg_tool_calls": 1,
+        "avg_latency_ms": 14190
+      }
+    },
+    "failures": {
+      "missing_key_fact": 2,
+      "hallucinated_fact": 1
+    },
+    "tasks_with_tool_use": 4
+  },
+  "results": [
+    {
+      "run_id": "qwen3.5-27b@4bit-ldb_extraction_001-1775118358802",
+      "model_name": "qwen3.5-27b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_extraction_001",
+      "final_answer": [
+        "引言不够完整",
+        "文献综述格式不统一",
+        "英文摘要需要修改",
+        "实验方法缺少横向比较总结"
+      ],
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "提取评语中的主要问题点"
+          },
+          "tool_output": "某论文评语摘要：引言不够完整；文献综述格式不统一；英文摘要需要修改；实验方法缺少横向比较总结。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":[\"引言不够完整\",\"文献综述格式不统一\",\"英文摘要需要修改\",\"实验方法缺少横向比较总结\"]}"
+        }
+      ],
+      "success": true,
+      "score": {
+        "task_success": true,
+        "answer_quality": 1,
+        "detail": {
+          "matched": 4,
+          "expected": 4,
+          "score": 1
+        },
+        "scoring_type": "rule_based"
+      },
+      "latency_ms": 18583,
+      "tool_calls": 1,
+      "failure_tag": ""
+    },
+    {
+      "run_id": "qwen3.5-27b@4bit-ldb_structured_001-1775118384521",
+      "model_name": "qwen3.5-27b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_structured_001",
+      "final_answer": {
+        "strengths": [
+          "选题具有应用价值",
+          "实验设计较完整",
+          "数据较为翔实"
+        ],
+        "issues": [
+          "摘要表述不清",
+          "章节衔接较弱",
+          "图表格式不统一"
+        ],
+        "outcome": "进入后续流程"
+      },
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "提取评语中的优点、问题和结论"
+          },
+          "tool_output": "评语摘要：选题具有应用价值，实验设计较完整，数据较为翔实。主要问题包括摘要表述不清、章节衔接较弱、图表格式不统一。总体建议进入后续流程。"
+        },
+        {
+          "step": 1,
+          "type": "tool_call",
+          "tool_name": "format_json",
+          "tool_input": {
+            "input_text": "评语摘要：选题具有应用价值，实验设计较完整，数据较为翔实。主要问题包括摘要表述不清、章节衔接较弱、图表格式不统一。总体建议进入后续流程。",
+            "schema": {
+              "type": "object",
+              "properties": {
+                "strengths": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "issues": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "outcome": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "tool_output": "{\n  \"strengths\": [],\n  \"issues\": [],\n  \"outcome\": \"\"\n}"
+        },
+        {
+          "step": 2,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":{\"strengths\":[\"选题具有应用价值\",\"实验设计较完整\",\"数据较为翔实\"],\"issues\":[\"摘要表述不清\",\"章节衔接较弱\",\"图表格式不统一\"],\"outcome\":\"进入后续流程\"}}"
+        }
+      ],
+      "success": false,
+      "score": {
+        "task_success": false,
+        "answer_quality": 0.6666666666666666,
+        "detail": {
+          "score": 0.6666666666666666,
+          "matchedKeys": 2,
+          "expectedKeys": 3,
+          "parseable": true
+        },
+        "scoring_type": "schema_plus_content"
+      },
+      "latency_ms": 25719,
+      "tool_calls": 2,
+      "failure_tag": "missing_key_fact"
+    },
+    {
+      "run_id": "qwen3.5-27b@4bit-ldb_summary_001-1775118408544",
+      "model_name": "qwen3.5-27b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_summary_001",
+      "final_answer": [
+        "文献综述不够聚焦，摘要表述需修改",
+        "章节之间重复较多，缺少整体比较总结",
+        "方法论部分解释不够充分"
+      ],
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "提取所有评审意见中提到的共性问题，包括文献综述、章节结构、方法论解释和图表规范等方面。"
+          },
+          "tool_output": "评审 1：文献综述不够聚焦，摘要表述需要修改。\n评审 2：章节之间重复较多，缺少整体比较总结。\n评审 3：方法论部分解释不够充分。"
+        },
+        {
+          "step": 1,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "提取所有评审意见中提到的共性问题，包括文献综述、章节结构、方法论解释和图表规范等方面。"
+          },
+          "tool_output": "评审 1：文献综述不够聚焦，摘要表述需要修改。\n评审 2：章节之间重复较多，缺少整体比较总结。\n评审 3：方法论部分解释不够充分。"
+        },
+        {
+          "step": 2,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":[\"文献综述不够聚焦，摘要表述需修改\",\"章节之间重复较多，缺少整体比较总结\",\"方法论部分解释不够充分\"]}"
+        }
+      ],
+      "success": false,
+      "score": {
+        "task_success": false,
+        "answer_quality": 0,
+        "detail": {
+          "matched": 0,
+          "expected": 3,
+          "score": 0
+        },
+        "scoring_type": "rubric_based"
+      },
+      "latency_ms": 24022,
+      "tool_calls": 2,
+      "failure_tag": "hallucinated_fact"
+    },
+    {
+      "run_id": "qwen3.5-27b@4bit-ldb_qa_001-1775118422734",
+      "model_name": "qwen3.5-27b@4bit",
+      "agent_setup": "localdb-agent-v0",
+      "task_id": "ldb_qa_001",
+      "final_answer": "该研究工作的主要产出形式是连续发表的研究论文，内容围绕某类材料设计、合成与性能分析。",
+      "tool_trace": [
+        {
+          "step": 0,
+          "type": "tool_call",
+          "tool_name": "retrieve_context",
+          "tool_input": {
+            "query": "该研究工作的主要产出形式是什么？"
+          },
+          "tool_output": "综合材料包含若干专家评语。\n成果列表显示，主要产出为连续发表的研究论文，内容围绕某类材料设计、合成与性能分析。"
+        },
+        {
+          "step": 1,
+          "type": "final_answer",
+          "raw": "{\"action\":\"final_answer\",\"answer\":\"该研究工作的主要产出形式是连续发表的研究论文，内容围绕某类材料设计、合成与性能分析。\"}"
+        }
+      ],
+      "success": false,
+      "score": {
+        "task_success": false,
+        "answer_quality": 0.43548387096774194,
+        "detail": {
+          "expected": "主要产出形式是围绕该研究主题发表的一组研究论文。",
+          "actual": "该研究工作的主要产出形式是连续发表的研究论文，内容围绕某类材料设计、合成与性能分析。"
+        },
+        "scoring_type": "semantic_match"
+      },
+      "latency_ms": 14190,
+      "tool_calls": 1,
+      "failure_tag": "missing_key_fact"
+    }
+  ]
+}

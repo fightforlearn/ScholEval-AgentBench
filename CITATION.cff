@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "ScholEval-AgentBench: A benchmark for locally-run LLM agents on Chinese scholarly evaluation tasks"
+message: "If you use this benchmark, please cite it as below."
+type: software
+authors:
+  - family-names: "Xing"
+    given-names: "Yue"
+    affiliation: "Department of Information Management, Peking University"
+repository-code: "https://github.com/fightforlearn/ScholEval-AgentBench"
+abstract: >
+  ScholEval-AgentBench is a benchmark for evaluating locally-run LLM agents
+  on Chinese scholarly evaluation tasks. v0 focuses on single-agent + tool use,
+  covering four task families: paper summarization, claim/evidence extraction,
+  quality dimension scoring, and consistency checking. All public dev samples
+  are de-identified. Part of ongoing PhD research on AI-assisted academic
+  evaluation and value alignment at Peking University.
+keywords:
+  - LLM agent
+  - benchmark
+  - scholarly evaluation
+  - peer review
+  - value alignment
+  - Chinese NLP
+license: MIT
+version: "0.1.0"
+date-released: "2026-05-22"

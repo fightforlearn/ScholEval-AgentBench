@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>本地大模型 x 北大数据库效果演示</title>
+  <style>
+    :root {
+      --bg: #f6f2e8;
+      --paper: rgba(255, 252, 245, 0.82);
+      --paper-strong: #fffaf0;
+      --ink: #1f1b16;
+      --muted: #6d6458;
+      --line: rgba(80, 56, 30, 0.12);
+      --accent: #b24c2a;
+      --accent-2: #225c63;
+      --good: #2f6d3f;
+      --shadow: 0 24px 80px rgba(73, 45, 20, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(178, 76, 42, 0.16), transparent 28%),
+        radial-gradient(circle at 85% 15%, rgba(34, 92, 99, 0.12), transparent 22%),
+        linear-gradient(180deg, #efe6d4 0%, var(--bg) 42%, #f9f6ef 100%);
+      min-height: 100vh;
+    }
+
+    .page {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 32px auto 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(255,250,240,0.92), rgba(250,245,236,0.78));
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -100px -120px auto;
+      width: 300px;
+      height: 300px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(178, 76, 42, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-2);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(34px, 7vw, 62px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      max-width: 760px;
+    }
+
+    .lead {
+      margin: 18px 0 0;
+      max-width: 760px;
+      font-size: 18px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .hero-grid,
+    .grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .hero-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      margin-top: 28px;
+    }
+
+    .metric,
+    .panel {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 22px;
+      backdrop-filter: blur(8px);
+    }
+
+    .metric {
+      padding: 18px 18px 16px;
+    }
+
+    .metric .label {
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .metric .value {
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1;
+      letter-spacing: -0.04em;
+    }
+
+    .metric .desc {
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .section {
+      margin-top: 24px;
+    }
+
+    .grid.two {
+      grid-template-columns: 1.15fr 0.85fr;
+    }
+
+    .grid.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .panel {
+      padding: 24px;
+      box-shadow: 0 8px 28px rgba(92, 66, 34, 0.06);
+    }
+
+    h2 {
+      margin: 0 0 16px;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.65;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .list {
+      display: grid;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .list-item {
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: rgba(255, 250, 240, 0.72);
+      border: 1px solid rgba(80, 56, 30, 0.1);
+    }
+
+    .list-item strong {
+      display: inline-block;
+      min-width: 112px;
+      color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(47, 109, 63, 0.1);
+      color: var(--good);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge.warn {
+      background: rgba(178, 76, 42, 0.1);
+      color: var(--accent);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 12px 10px;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+    }
+
+    code,
+    pre {
+      font-family: "SFMono-Regular", "JetBrains Mono", "Menlo", monospace;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px;
+      overflow: auto;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #201a17;
+      color: #f9efe1;
+      line-height: 1.55;
+      font-size: 13px;
+    }
+
+    .quote {
+      margin-top: 14px;
+      padding: 16px 18px;
+      border-left: 3px solid var(--accent);
+      background: rgba(178, 76, 42, 0.06);
+      border-radius: 0 16px 16px 0;
+      color: #41372c;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .grid.two,
+      .grid.three {
+        grid-template-columns: 1fr;
+      }
+
+      .hero,
+      .panel {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p class="eyebrow">Local Model Demo</p>
+      <h1>本地大模型 x 北大数据库</h1>
+      <p class="lead">
+        这不是概念页，是基于你电脑上的真实本地模型和真实北大研究生数据库做出来的快速效果页。
+        重点验证两件事：本地到底有哪些模型，以及 <code>35B 4-bit</code> 在这套私有数据库上已经能直接做出什么效果。
+      </p>
+
+      <div class="hero-grid">
+        <div class="metric">
+          <div class="label">本地主模型</div>
+          <div class="value">35B</div>
+          <div class="desc">Qwen3.5 A3B 4-bit，本次实际测试使用模型</div>
+        </div>
+        <div class="metric">
+          <div class="label">数据库表数</div>
+          <div class="value">226</div>
+          <div class="desc">完整研究生业务库，不是单一表格</div>
+        </div>
+        <div class="metric">
+          <div class="label">学生主表</div>
+          <div class="value">150k</div>
+          <div class="desc">本机 MySQL 中 `XJ_YJ_JBXX` 实际记录数</div>
+        </div>
+        <div class="metric">
+          <div class="label">论文评语</div>
+          <div class="value">6,528</div>
+          <div class="desc">博士专家评语表 `XW_YJ_LWPYXX_ZJPYXX_BS`</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section grid two">
+      <article class="panel">
+        <h2>本地都有哪些模型</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>别名</th>
+              <th>规模</th>
+              <th>用途判断</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>qwen35-27b-4bit</code></td>
+              <td>15G</td>
+              <td>更适合高频、低成本快速批处理</td>
+            </tr>
+            <tr>
+              <td><code>qwen35-27b-6bit</code></td>
+              <td>21G</td>
+              <td>更适合兼顾速度与稳定抽取</td>
+            </tr>
+            <tr>
+              <td><code>qwen35-35b-a3b-4bit</code></td>
+              <td>19G</td>
+              <td>本次实测模型，适合复杂中文长文本理解</td>
+            </tr>
+            <tr>
+              <td><code>qwen35-35b-a3b-6bit</code></td>
+              <td>27G</td>
+              <td>质量更强，适合更严肃的批量分析</td>
+            </tr>
+            <tr>
+              <td><code>text-embedding-nomic-embed-text-v1.5</code></td>
+              <td>84MB</td>
+              <td>本地检索、相似度召回、RAG 向量化</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="footer-note">本地 LM Studio server 当前也已运行在 `1234` 端口。</p>
+      </article>
+
+      <article class="panel">
+        <h2>这套北大库的关键特点</h2>
+        <div class="list">
+          <div class="list-item"><strong>模块全：</strong>学籍、培养、课程、成绩、导师、论文、奖助、国际交流都在同一库里。</div>
+          <div class="list-item"><strong>长文本多：</strong>论文评语、学术成果标题、过程说明，不是只有编码字段。</div>
+          <div class="list-item"><strong>隐私强：</strong>学生身份、导师、评语、科研记录都不适合外发到云端。</div>
+          <div class="list-item"><strong>字段硬：</strong>大量业务缩写表名和字段名，普通问数工具理解成本高。</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section grid two">
+      <article class="panel">
+        <h2>本地模型能试哪些“别人不方便做”的事</h2>
+        <div class="list">
+          <div class="list-item"><strong>敏感数据语义抽取：</strong>直接在本机把论文评语、学生去向、科研记录转成结构化标签。</div>
+          <div class="list-item"><strong>跨表语义联表：</strong>把学生、导师、院系、论文评语、科研成果拼到一条研究画像里。</div>
+          <div class="list-item"><strong>私有中文标签体系：</strong>自动判断评语是在夸创新、批方法、批写作，还是建议答辩。</div>
+          <div class="list-item"><strong>自然语言问私有库：</strong>比如“教育学院近年博士论文最常见的问题是什么”。</div>
+          <div class="list-item"><strong>历史脏数据标准化：</strong>院系名、期刊名、主题词、意见口径统一。</div>
+          <div class="list-item"><strong>零外发：</strong>数据不出你电脑，这是最核心的差异。</div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>本次快速结论</h2>
+        <div class="list">
+          <div class="list-item"><span class="badge">已验证</span> `35B 4-bit` 本地可跑通。</div>
+          <div class="list-item"><span class="badge">已验证</span> 可以处理中文长篇论文评语并抽结构化结果。</div>
+          <div class="list-item"><span class="badge">已验证</span> 可以把学生主表和博士评语表做真实联表。</div>
+          <div class="list-item"><span class="badge warn">当前短板</span> 首次加载较慢，且模型输出里偶尔会带 `<think>` 片段，需要调用层清洗。</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section grid two">
+      <article class="panel">
+        <h2>复杂案例：原始输入</h2>
+        <p class="muted">
+          这部分是模型处理前的真实原始材料。注意这里不是一条评语，而是一整包材料：
+          学生基本信息 + 4 位专家意见 + 5 篇论文。
+        </p>
+        <div style="height: 16px;"></div>
+        <div class="badge warn">原始数据库 / SQL 提取结果</div>
+        <div style="height: 16px;"></div>
+        <pre>学生基本信息
+学号: 1501110339
+姓名: 杨晓
+院系: 化学与分子工程学院
+专业: 化学（应用化学）
+研究方向: 特种功能高分子材料的设计合成及应用
+导师: 赵达慧
+培养层次: 博士
+
+专家评语摘要
+1. 李子臣
+- 问题: 引言一般；缺少课题提出；文献格式不一致；英文摘要需修订；题目不一致；章节可考虑合并
+- 总评: 选题重要，设计新颖，合成难度大，表征全面，数据翔实可信，同意答辩
+
+2. 朱戎
+- 问题: 第二到第五章方法相似，缺少横向比较总结
+- 总评: 理论意义和潜在应用价值较强，实验设计合理，数据详实，建议答辩
+
+3. 张俊龙
+- 问题: 论文以合成为主，理论预测略微薄弱
+- 总评: 至少两个以上创新点，逻辑性强，建议答辩
+
+4. 裴坚
+- 问题: 表征数据不够规范；13C NMR 和 HR-MS 有效数字不准确；缺少元素分析数据
+- 总评: 选题新颖，资料和实验结果详实可信，建议答辩
+
+论文成果
+1. Toward Mobius and Tubular Cyclopolyarene Nanorings via Arylbutadiyne Macrocycles
+   - 期刊: Angewandte Chemie International Edition
+   - 时间: 2020-05-20
+   - SCI: y
+   - 排名: 2
+
+2. Toward an Air-Stable Triradical with Strong Spin Coupling: Synthesis of Substituted Truxene-5, 10, 15-triyl
+   - 期刊: The Journal of Organic Chemistry
+   - 时间: 2020-03-27
+   - SCI: y
+   - 排名: 1
+
+3. Stepwise on-surface dissymmetric reaction to construct binodal organometallic network
+   - 期刊: Nature Communications
+   - 时间: 2019-07-11
+   - SCI: y
+   - 排名: 6</pre>
+      </article>
+
+      <article class="panel">
+        <h2>复杂案例：LLM 处理后</h2>
+        <p class="muted">
+          这部分是本地 <code>qwen35-35b-a3b-4bit</code> 对上面整包材料的实际处理结果。
+          它做的不是简单摘句，而是把多源信息压成一个可直接用于决策的“答辩画像”。
+        </p>
+        <div style="height: 16px;"></div>
+        <div class="badge">本地 LLM 实际输出</div>
+        <div style="height: 16px;"></div>
+        <pre>{
+  "student_profile": {
+    "id": "1501110339",
+    "name": "杨晓",
+    "department": "化学与分子工程学院",
+    "major": "化学（应用化学）",
+    "direction": "特种功能高分子材料的设计合成及应用",
+    "supervisor": "赵达慧",
+    "level": "博士",
+    "grade": "2015"
+  },
+  "publication_signal": {
+    "total_papers": 5,
+    "signal_assessment": "Strong. Two first-author papers in top-tier journals, plus contributions to Nature Communications."
+  },
+  "review_consensus": {
+    "overall_rating": "Positive",
+    "consensus_points": [
+      "选题新颖且有理论意义",
+      "实验设计合理，数据详实可信",
+      "具备独立科研能力",
+      "所有专家均建议组织答辩"
+    ],
+    "minor_concerns": [
+      "引言和英文摘要需修订",
+      "章节结构略松散",
+      "理论预测偏弱",
+      "部分表征数据不够规范"
+    ]
+  },
+  "major_strengths": [
+    "强自旋耦合三自由基与莫比乌斯拓扑大环分子方向具有创新性",
+    "合成难度大，做出了新分子体系",
+    "实验结果与表征整体扎实",
+    "有高水平 SCI 论文支撑"
+  ],
+  "major_risks": [
+    "结构整合不足，章节重复感偏强",
+    "理论计算/预测支撑偏弱",
+    "数据表述和格式规范性仍需修正"
+  ],
+  "defense_recommendation": "建议组织博士答辩，同意授予博士学位。",
+  "confidence": 0.95,
+  "concise_summary": "整体质量优秀，创新点明确，科研产出强，主要问题集中在写作结构、理论支撑和表征规范性。"
+}</pre>
+      </article>
+    </section>
+
+    <section class="section grid two">
+      <article class="panel">
+        <h2>35B 4-bit 实测结果</h2>
+        <p class="muted">
+          下面这段是拿真实博士论文评语做的本地抽取。目标不是聊天，而是把长文本直接压成机器可用结构。
+        </p>
+        <div style="height: 16px;"></div>
+        <pre>{
+  "reviewer": "徐龙飞",
+  "decision": "通过",
+  "strengths": [
+    "选题具有重大理论突破意义与宗教工作实践指导意义",
+    "文献综述准确",
+    "比较宗教学方法得当",
+    "结构严谨",
+    "结论具有突破性理论进展"
+  ],
+  "major_issues": [],
+  "domain": "宗教学",
+  "sentiment": "正面"
+}</pre>
+        <div class="quote">
+          这类能力的价值不在“它会不会回答”，而在“它能不能在完全本地、面对敏感长文本时稳定做抽取和归类”。
+          这一步已经证明能做。
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>真实样本片段</h2>
+        <p class="muted">来自博士专家评语表 `XW_YJ_LWPYXX_ZJPYXX_BS` 的真实内容摘录。</p>
+        <div style="height: 16px;"></div>
+        <div class="list">
+          <div class="list-item">
+            <strong>评审专家：</strong>徐龙飞<br />
+            <strong>是否同意答辩：</strong>y<br />
+            <strong>评语片段：</strong>“迷信”是宗教学必须研究的重要基本概念……本论文选题具有极为重大的理论突破意义与宗教工作之实践指导意义。
+          </div>
+          <div class="list-item">
+            <strong>评审专家：</strong>项佐涛<br />
+            <strong>是否同意答辩：</strong>y<br />
+            <strong>评语片段：</strong>哈维尔是捷克著名的持不同政见者和政治家……作者以哈维尔的政治思想和政治活动为研究对象，选题具有较好的学术价值。
+          </div>
+          <div class="list-item">
+            <strong>评审专家：</strong>李红海<br />
+            <strong>是否同意答辩：</strong>y<br />
+            <strong>评语片段：</strong>食貨立法，类似于今日之经济立法，事关国计民生，意义重大……系统梳理了历代尤其是乾隆朝食貨立法的发展脉络。
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <article class="panel">
+        <h2>跨表联表已经跑通</h2>
+        <p class="muted">
+          下面不是手写示意，而是把学生基本信息表、论文评语过程表、博士专家评语表实际连起来后的样例。
+          这说明后面完全可以做“一个学生一张研究画像”或者“一个院系一张风险画像”。
+        </p>
+        <div style="height: 18px;"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>学号</th>
+              <th>姓名</th>
+              <th>院系</th>
+              <th>专业</th>
+              <th>导师</th>
+              <th>评审专家</th>
+              <th>评语片段</th>
+              <th>同意答辩</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1001110640</td>
+              <td>崔敏智</td>
+              <td>国际关系学院</td>
+              <td>国际关系</td>
+              <td>张小明</td>
+              <td>范士明</td>
+              <td>《冷战后东北亚地区秩序变迁研究》一文，从权力和制度两个角度讨论地区秩序及其影响因素，选题具有现实意义和学术价值。</td>
+              <td>y</td>
+            </tr>
+            <tr>
+              <td>1101111212</td>
+              <td>劉麗妹</td>
+              <td>教育学院</td>
+              <td>教育管理</td>
+              <td>陈向明</td>
+              <td>文东茅</td>
+              <td>教师对学校的归属感是影响其工作积极性和职业稳定性的重要因素之一，也是学校管理中的重要主题。</td>
+              <td>y</td>
+            </tr>
+            <tr>
+              <td>1101111212</td>
+              <td>劉麗妹</td>
+              <td>教育学院</td>
+              <td>教育管理</td>
+              <td>陈向明</td>
+              <td>李春萍</td>
+              <td>该文从研究者的个人实践困惑出发选择研究问题，对于学校管理而言，有比较强的现实意义与实践价值。</td>
+              <td>y</td>
+            </tr>
+            <tr>
+              <td>1101110892</td>
+              <td>罗戎</td>
+              <td>信息管理系</td>
+              <td>情报学</td>
+              <td>周庆山</td>
+              <td>李广建</td>
+              <td>政府数据开放是信息技术、政治和社会发展到一定时期的产物，是提升政府治理和服务的重要手段。</td>
+              <td>y</td>
+            </tr>
+            <tr>
+              <td>1201110755</td>
+              <td>孙莹</td>
+              <td>历史学系</td>
+              <td>世界史</td>
+              <td>钱乘旦</td>
+              <td>许平</td>
+              <td>19世纪末到20世纪初……自由贸易政策受到质疑和挑战，论文选题有明确历史价值。</td>
+              <td>y</td>
+            </tr>
+          </tbody>
+        </table>
+      </article>
+    </section>
+
+    <section class="section grid three">
+      <article class="panel">
+        <h3>下一步最值钱的方向 1</h3>
+        <p>把 6528 条博士评语整批打标签，生成“高频优点 / 高频问题 / 院系差异 / 导师风格差异”。</p>
+      </article>
+      <article class="panel">
+        <h3>下一步最值钱的方向 2</h3>
+        <p>做一个本地问数页，你直接输入中文问题，模型自动定位表、生成查询、返回解释。</p>
+      </article>
+      <article class="panel">
+        <h3>下一步最值钱的方向 3</h3>
+        <p>给单个学生或单个院系生成“培养画像”，把基本信息、科研、课程、论文、奖助拼成一页。</p>
+      </article>
+    </section>
+  </main>
+</body>
+</html>
