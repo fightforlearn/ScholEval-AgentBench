@@ -168,7 +168,7 @@ results/runs/
 
 作者：邢玥（Yue Xing）
 单位：北京大学信息管理系
-GitHub：<https://github.com/fightforlearn>
+GitHub：<https://github.com/xingyue-pku>
 
 如使用本 benchmark，请引用本仓库。
 

@@ -6,7 +6,7 @@ authors:
   - family-names: "Xing"
     given-names: "Yue"
     affiliation: "Department of Information Management, Peking University"
-repository-code: "https://github.com/fightforlearn/ScholEval-AgentBench"
+repository-code: "https://github.com/xingyue-pku/ScholEval-AgentBench"
 abstract: >
   ScholEval-AgentBench is a benchmark for evaluating locally-run LLM agents
   on Chinese scholarly evaluation tasks. v0 focuses on single-agent + tool use,
