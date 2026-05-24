@@ -1,0 +1,48 @@
+{
+  "samples": [
+    {
+      "year": 2023,
+      "file": "iclr_2023_sample.jsonl",
+      "papers": 150,
+      "size_kb": 2118,
+      "by_tier": {
+        "good": 50,
+        "borderline": 50,
+        "bad": 50
+      }
+    },
+    {
+      "year": 2024,
+      "file": "iclr_2024_sample.jsonl",
+      "papers": 150,
+      "size_kb": 1945,
+      "by_tier": {
+        "good": 50,
+        "borderline": 50,
+        "bad": 50
+      }
+    },
+    {
+      "year": 2025,
+      "file": "iclr_2025_sample.jsonl",
+      "papers": 150,
+      "size_kb": 2262,
+      "by_tier": {
+        "good": 50,
+        "borderline": 50,
+        "bad": 50
+      }
+    },
+    {
+      "year": 2026,
+      "file": "iclr_2026_sample.jsonl",
+      "papers": 150,
+      "size_kb": 2003,
+      "by_tier": {
+        "good": 50,
+        "borderline": 50,
+        "bad": 50
+      }
+    }
+  ]
+}

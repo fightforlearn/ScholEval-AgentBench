@@ -160,9 +160,22 @@ results/runs/
 - ✅ benchmark schema 固定
 - ✅ 评测协议固定
 - ✅ 4 个任务族重命名为学术评价原生术语
+- ✅ **新增 `data/peer_review_aligned/` 数据模块（2026-05-24）**：ICLR 2023-2026 共 42,048 篇论文 / 164,970 条评议的跨年 schema 对齐，含 600 篇公开样例 + 完整 alignment pipeline 脚本（详见 [data/peer_review_aligned/README.md](./data/peer_review_aligned/README.md)）
 - ⏳ 公开样例从 8 条扩到 12-15 条（进行中）
 - ⏳ 三模型 baseline 第二轮（4/2 已有第一轮，更新中）
 - ⏳ GitHub 公开发布（v0 准备就绪后）
+
+## 数据模块（v0.1 新增）
+
+`data/peer_review_aligned/` 是为支撑 ScholEval-AgentBench 各任务族（包括 v1+ 计划中的多 agent 协同与 evaluator-alignment 测试）而建的多源、多年同行评议数据基础设施。
+
+| 源 | 状态 |
+|---|---|
+| ICLR 2023-2026 (OpenReview) | ✅ 4 年共 42,048 篇论文已 schema 对齐 |
+| eLife public peer review | ⏳ 计划 v0.2 |
+| 中文 LIS 期刊 | ⏳ 计划（多数中文刊不公开评议，可能持续缺口） |
+
+详见 [data/peer_review_aligned/README.md](./data/peer_review_aligned/README.md)。
 
 ## 引用与联系
 
